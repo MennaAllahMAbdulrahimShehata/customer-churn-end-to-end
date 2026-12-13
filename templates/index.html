@@ -1,0 +1,50 @@
+{% set ar = lang == "ar" %}
+{% set labels = {"tenure": "مدة الاشتراك (شهور)" if ar else "Months as a customer",
+ "MonthlyCharges": "الفاتورة الشهرية (دولار)" if ar else "Monthly charges (USD)",
+ "TotalCharges": "إجمالي المدفوع (دولار)" if ar else "Total charges (USD)",
+ "Contract": "نوع العقد" if ar else "Contract",
+ "InternetService": "خدمة الإنترنت" if ar else "Internet service",
+ "PaymentMethod": "طريقة الدفع" if ar else "Payment method",
+ "TechSupport": "الدعم الفني" if ar else "Tech support",
+ "OnlineSecurity": "حماية الإنترنت" if ar else "Online security",
+ "PaperlessBilling": "فاتورة إلكترونية" if ar else "Paperless billing"} %}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if ar else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ "توقع انسحاب العملاء" if ar else "Customer churn prediction" }}</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;background:#eef1f8;color:#1d2440;margin:0;padding:24px 16px}
+main{max-width:680px;margin:auto;background:#fff;border-radius:16px;padding:28px}
+h1{font-size:1.6rem;margin:0 0 4px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:grid;gap:4px}
+input,select,button{font:inherit;padding:8px;border:1px solid #b9c0d8;border-radius:8px;min-width:0}
+button{grid-column:1/-1;background:#3446c8;color:#fff;border:0;cursor:pointer}
+.result{padding:14px;border-radius:10px;margin-top:20px;background:#e2f5ea}
+.result.leaving,.error{background:#fde6e4}
+</style>
+</head>
+<body><main>
+<a href="?lang={{ 'en' if ar else 'ar' }}">{{ "English" if ar else "العربية" }}</a>
+<h1>{{ "هل العميل هيسيب الشركة؟" if ar else "Will this customer leave?" }}</h1>
+<p>{{ "مشروع تعليمي على بيانات تجريبية لشركة اتصالات." if ar else "Educational project on a sample telecom dataset." }}</p>
+<form method="post">
+{% for name, (low, high, default) in numbers.items() %}
+<label>{{ labels[name] }}<input type="number" step="any" name="{{ name }}" min="{{ low }}" max="{{ high }}" value="{{ values.get(name, default) }}" required></label>
+{% endfor %}
+{% for name, options in choices.items() %}
+<label>{{ labels[name] }}<select name="{{ name }}">
+{% for o in options %}<option {{ "selected" if values.get(name) == o }}>{{ o }}</option>{% endfor %}
+</select></label>
+{% endfor %}
+<button>{{ "توقّع" if ar else "Predict" }}</button>
+</form>
+{% if error %}<p class="result error">{{ "قيمة غير صحيحة في" if ar else "Invalid value for" }} {{ labels.get(error, error) }}</p>{% endif %}
+{% if result %}
+<p class="result {{ 'leaving' if result.leaving }}">
+<strong>{% if result.leaving %}{{ "العميل معرض إنه يسيب الشركة" if ar else "This customer is at risk of leaving" }}{% else %}{{ "الغالب إن العميل مكمل" if ar else "This customer is likely to stay" }}{% endif %}</strong><br>
+{{ "درجة الخطر" if ar else "Risk score" }}: {{ "%.0f%%"|format(result.score * 100) }}
+</p>
+{% endif %}
+</main></body></html>
